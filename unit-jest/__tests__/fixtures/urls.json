@@ -1,0 +1,10 @@
+{
+  "valid": [
+    { "input": "youtube.com", "expected": "youtube.com" },
+    { "input": "https://www.YouTube.com/watch?v=1", "expected": "youtube.com" },
+    { "input": "  HTTP://WWW.Reddit.com/r/x  ", "expected": "reddit.com" },
+    { "input": "mail.google.com", "expected": "mail.google.com" },
+    { "input": "https://youtube.com:8080/a", "expected": "youtube.com" }
+  ],
+  "invalid": ["", "   ", "localhost", "not a url", "exa_mple.com", "http://", "a..b"]
+}

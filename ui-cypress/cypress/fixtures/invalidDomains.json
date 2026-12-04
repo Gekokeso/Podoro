@@ -1,0 +1,9 @@
+[
+  { "label": "empty", "value": "" },
+  { "label": "only spaces", "value": "   " },
+  { "label": "no dot", "value": "localhost" },
+  { "label": "has spaces", "value": "not a domain" },
+  { "label": "protocol only", "value": "http://" },
+  { "label": "empty label", "value": "a..b" },
+  { "label": "underscore", "value": "exa_mple.com" }
+]

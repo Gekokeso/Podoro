@@ -2,7 +2,8 @@
 node_modules/
 
 # Secrets
-.env
+.env*
+.env.test*
 
 # Logs
 *.log
@@ -11,6 +12,11 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# testing stuff
+ui-cypress/node_modules/
+ui-cypress/cypress/screenshots/
+ui-cypress/cypress/videos/
 
 # Editors
 .vscode/

@@ -1,0 +1,8 @@
+domain,mode,dailyLimitMinutes,expectedStatus,caseType
+youtube.com,limit,30,201,valid
+tiktok.com,block,30,201,valid-block-mode
+instagram.com,limit,0,201,boundary-min-0
+reddit.com,limit,1440,201,boundary-max-1440
+twitter.com,limit,-1,400,invalid-negative-limit
+facebook.com,weekly,30,400,invalid-mode
+,limit,30,400,invalid-missing-domain

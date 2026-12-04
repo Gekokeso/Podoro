@@ -1,0 +1,912 @@
+{
+  "info": {
+    "_postman_id": "dba8d8c3-e206-4362-bada-300cf27caf40",
+    "name": "Podoro API",
+    "description": "API tests for Podoro",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "50273334",
+    "_collection_link": "https://go.postman.co/collection/50273334-dba8d8c3-e206-4362-bada-300cf27caf40?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Smoke",
+      "item": [
+        {
+          "name": "API-SM-01 [Positive][EP] POST /users registers a user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"userEmail\", \"qa_\" + Date.now() + \"@test.com\");   // unique email per run"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Body has token and no password\", () => {",
+                  "  pm.expect(body).to.have.property(\"token\");",
+                  "  pm.expect(body).to.not.have.property(\"password\");",
+                  "});",
+                  "pm.environment.set(\"authToken\", body.token);",
+                  "pm.environment.set(\"userId\", body._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"QA User\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "API-SM-02 [Positive][EP] POST /users/login returns a token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Token is a string\", () => pm.expect(pm.response.json().token).to.be.a(\"string\"));",
+                  "pm.environment.set(\"authToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "API-SM-03 [Positive][EP] GET /users/me returns the logged user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Email matches and password is not exposed\", () => {",
+                  "  pm.expect(body.email).to.eql(pm.environment.get(\"userEmail\"));",
+                  "  pm.expect(body).to.not.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "API-SM-04 [Positive][EP] POST /sites creates a rule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Status is 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Domain is stored lowercase with the given limit\", () => {",
+                  "  pm.expect(body.domain).to.eql(\"podoro-smoke.com\");",
+                  "  pm.expect(body.dailyLimitMinutes).to.eql(30);",
+                  "});",
+                  "pm.environment.set(\"siteId\", body._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"domain\": \"Podoro-Smoke.COM\",\n  \"mode\": \"limit\",\n  \"dailyLimitMinutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sites"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "API-SM-05 [Positive][EP] GET /sites lists the created rule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"List contains the rule created in SM-04\", () => {",
+                  "  const ids = pm.response.json().map((s) => s._id);",
+                  "  pm.expect(ids).to.include(pm.environment.get(\"siteId\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sites"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "API-SM-06 [Positive][EP] POST /usage records usage",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"today\", new Date().toLocaleDateString(\"en-CA\"));   // YYYY-MM-DD"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Usage is stored for the domain with at least 30 s\", () => {",
+                  "  pm.expect(body.domain).to.eql(\"podoro-smoke.com\");",
+                  "  pm.expect(body.seconds).to.be.at.least(30);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"domain\": \"podoro-smoke.com\",\n  \"date\": \"{{today}}\",\n  \"seconds\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/usage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usage"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Critical paths. Run first; must be 100% before Regression."
+    },
+    {
+      "name": "Regression",
+      "item": [
+        {
+          "name": "P - Parameters",
+          "item": [
+            {
+              "name": "API-RG-01 [Edge][BVA] POST /users with a 5-character password is rejected",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.variables.set(\"shortEmail\", \"qa_short_\" + Date.now() + \"@test.com\");"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Message mentions the 6-character minimum\", () => pm.expect(pm.response.json().message).to.include(\"6 caracteres\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"QA Short\",\n  \"email\": \"{{shortEmail}}\",\n  \"password\": \"12345\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API-RG-02 [Negative][EP] POST /sites without domain is rejected",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Message is 'Falta el dominio'\", () => pm.expect(pm.response.json().message).to.eql(\"Falta el dominio\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mode\": \"limit\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/sites",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "sites"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API-RG-03 [Edge][BVA] POST /usage with seconds = 0 is rejected",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Message is 'Faltan datos'\", () => pm.expect(pm.response.json().message).to.include(\"Faltan datos\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"domain\": \"podoro-smoke.com\",\n  \"date\": \"{{today}}\",\n  \"seconds\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/usage",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usage"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "O - Output",
+          "item": [
+            {
+              "name": "API-RG-04 [Positive][EP] GET /sites output contract, headers and response time",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const rules = pm.response.json();",
+                      "pm.test(\"Status is 200 and body is a non-empty array\", () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(rules).to.be.an(\"array\").that.is.not.empty;",
+                      "});",
+                      "pm.test(\"Every rule has the expected fields\", () => {",
+                      "  rules.forEach((r) => pm.expect(r).to.include.all.keys(\"_id\", \"user\", \"domain\", \"mode\", \"dailyLimitMinutes\", \"enabled\"));",
+                      "});",
+                      "pm.test(\"Header Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                      "pm.test(\"Response time < 500 ms\", () => pm.expect(pm.response.responseTime).to.be.below(500));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/sites",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "sites"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "E - Errors",
+          "item": [
+            {
+              "name": "API-RG-05 [Negative][Decision table] POST /users with an existing email returns 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Message says the account already exists\", () => pm.expect(pm.response.json().message).to.include(\"Ya existe una cuenta\"));",
+                      "pm.test(\"Error body has a message field\", () => pm.expect(pm.response.json()).to.have.property(\"message\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"QA Duplicate\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "S - Security",
+          "item": [
+            {
+              "name": "API-RG-06 [Negative][EP] GET /users/me without token returns 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));",
+                      "pm.test(\"Message says the token is missing\", () => pm.expect(pm.response.json().message).to.include(\"falta el token\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/users/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "users",
+                    "me"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API-RG-08 [Negative][Decision table] User B must NOT be able to modify user A's rule (defect D1)",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Setup: register a second user (B) and keep its token",
+                      "pm.sendRequest({",
+                      "  url: pm.environment.get(\"baseUrl\") + \"/users\",",
+                      "  method: \"POST\",",
+                      "  header: { \"Content-Type\": \"application/json\" },",
+                      "  body: { mode: \"raw\", raw: JSON.stringify({ name: \"User B\", email: \"qa_b_\" + Date.now() + \"@test.com\", password: \"secret1\" }) }",
+                      "}, (err, res) => pm.environment.set(\"tokenUserB\", res.json().token));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Another user's rule is protected (401, 403 or 404)\", () => {",
+                      "  pm.expect([401, 403, 404]).to.include(pm.response.code);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUserB}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"enabled\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/sites/{{siteId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "sites",
+                    "{{siteId}}"
+                  ]
+                },
+                "description": "Expected: 401/403/404. The current code has no ownership check in updateSite, so this test FAILS until defect D1 is fixed."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "I - Interoperability",
+          "item": [
+            {
+              "name": "API-RG-07 [Positive][EP] PUT /sites/:id disables the rule (chain: POST -> GET -> PUT)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Same rule, now disabled\", () => {",
+                      "  pm.expect(body._id).to.eql(pm.environment.get(\"siteId\"));",
+                      "  pm.expect(body.enabled).to.eql(false);",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"enabled\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/sites/{{siteId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "sites",
+                    "{{siteId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API-RG-09 [Positive][EP] POST /usage adds seconds to the same day",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json();",
+                      "pm.test(\"Status is 200 and total is at least 60 s (SM-06 + this call)\", () => {",
+                      "  pm.response.to.have.status(200);",
+                      "  pm.expect(body.seconds).to.be.at.least(60);",
+                      "});",
+                      "pm.environment.set(\"usageSeconds\", body.seconds);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"domain\": \"podoro-smoke.com\",\n  \"date\": \"{{today}}\",\n  \"seconds\": 30\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/usage",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usage"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API-RG-10 [Positive][EP] GET /usage/:date returns what was written",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const rows = pm.response.json();",
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Stored seconds equal the total returned by RG-09\", () => {",
+                      "  const row = rows.find((r) => r.domain === \"podoro-smoke.com\");",
+                      "  pm.expect(row, \"usage row for podoro-smoke.com\").to.exist;",
+                      "  pm.expect(row.seconds).to.eql(pm.environment.get(\"usageSeconds\"));",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/usage/{{today}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usage",
+                    "{{today}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "API-RG-11 [Positive][EP] DELETE /sites/:id removes the rule (end of chain)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 200 OK\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Returns the deleted id\", () => pm.expect(pm.response.json().id).to.eql(pm.environment.get(\"siteId\")));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/sites/{{siteId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "sites",
+                    "{{siteId}}"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "D - Data",
+          "item": [
+            {
+              "name": "API-RG-12 [Mixed][EP+BVA] POST /sites driven by data/sites.csv",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const d = (k, fallback) => (pm.iterationData.has(k) ? pm.iterationData.get(k) : fallback);",
+                      "pm.variables.set(\"csvDomain\", d(\"domain\", \"fallback-\" + Date.now() + \".com\"));",
+                      "pm.variables.set(\"csvMode\", d(\"mode\", \"limit\"));",
+                      "pm.variables.set(\"csvLimit\", d(\"dailyLimitMinutes\", \"30\"));",
+                      "pm.variables.set(\"csvExpected\", d(\"expectedStatus\", \"201\"));",
+                      "pm.variables.set(\"csvCase\", d(\"caseType\", \"default\"));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const expected = parseInt(pm.variables.get(\"csvExpected\"), 10);",
+                      "pm.test(\"[\" + pm.variables.get(\"csvCase\") + \"] \" + pm.variables.get(\"csvDomain\") + \" -> expects \" + expected, () => {",
+                      "  pm.expect(pm.response.code).to.eql(expected);",
+                      "});",
+                      "// Teardown: delete what was created so the CSV can be re-run",
+                      "if (pm.response.code === 201) {",
+                      "  pm.sendRequest({",
+                      "    url: pm.environment.get(\"baseUrl\") + \"/sites/\" + pm.response.json()._id,",
+                      "    method: \"DELETE\",",
+                      "    header: { Authorization: \"Bearer \" + pm.environment.get(\"authToken\") }",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"domain\": \"{{csvDomain}}\",\n  \"mode\": \"{{csvMode}}\",\n  \"dailyLimitMinutes\": {{csvLimit}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/sites",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "sites"
+                  ]
+                },
+                "description": "Run with: newman run ... --folder \"D - Data\" -d data/sites.csv. Without a CSV it runs once with default values."
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "description": "Grouped by POISED. Run after Smoke (needs authToken, siteId, userEmail)."
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+          "pm.test(\"Response time < 1000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(1000));"
+        ]
+      }
+    }
+  ]
+}

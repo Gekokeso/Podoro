@@ -1,8 +1,7 @@
+import { today, getDomain, matches, usageKey, shouldBlock } from './utils/rules.js';
+
 const API = 'http://localhost:5000/api';
 
-const today = () => new Date().toLocaleDateString('en-CA'); // "2026-11-11" en hora local
-const getDomain = (url) => new URL(url).hostname.replace(/^www\./, '');
-const matches = (host, ruleDomain) => host === ruleDomain || host.endsWith('.' + ruleDomain);
 
 // Los service workers de MV3 se duermen: usa alarms, no setInterval
 chrome.alarms.create('tick', { periodInMinutes: 0.5 });  // cada 30 s
@@ -38,7 +37,7 @@ async function tick() {
   const rule = rules.find((r) => r.enabled && matches(host, r.domain));
   if (!rule) return;
 
-  const key = `${today()}|${rule.domain}`;
+  const key = usageKey(today(), rule.domain);
   usage[key] = (usage[key] || 0) + 30;
   await chrome.storage.local.set({ usage });
 
@@ -56,10 +55,7 @@ async function tick() {
 async function syncBlockRules() {
   const { rules = [], usage = {} } = await chrome.storage.local.get(['rules', 'usage']);
 
-  const toBlock = rules.filter((r) =>
-    r.enabled &&
-    (r.mode === 'block' || (usage[`${today()}|${r.domain}`] || 0) >= r.dailyLimitMinutes * 60)
-  );
+  const toBlock = rules.filter((r) => shouldBlock(r, usage, today()));
 
   const old = await chrome.declarativeNetRequest.getDynamicRules();
   await chrome.declarativeNetRequest.updateDynamicRules({

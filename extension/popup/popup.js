@@ -109,13 +109,17 @@ async function renderSites() {
     const usedMin = Math.floor(seconds / 60);
 
     const item = el('li', rule.enabled ? 'site' : 'site off');
+    item.dataset.cy = 'site-item';
 
     const top = el('div', 'site-top');
-    top.append(el('span', 'domain', rule.domain));
+    const domainEl = el('span', 'domain', rule.domain);
+    domainEl.dataset.cy = 'site-domain';
+    top.append(domainEl);
 
     const actions = el('div', 'actions');
     const toggle = el('input');
     toggle.type = 'checkbox';
+    toggle.dataset.cy = 'site-toggle';
     toggle.checked = rule.enabled;
     toggle.title = rule.enabled ? 'Desactivar' : 'Activar';
     toggle.setAttribute('aria-label', `Activar o desactivar ${rule.domain}`);
@@ -123,6 +127,7 @@ async function renderSites() {
 
     const remove = el('button', 'delete', 'Quitar');
     remove.type = 'button';
+    remove.dataset.cy = 'site-delete';
     remove.addEventListener('click', () => removeRule(rule));
 
     actions.append(toggle, remove);
@@ -130,19 +135,22 @@ async function renderSites() {
     item.append(top);
 
     if (rule.mode === 'block') {
-      item.append(el('div', 'status', 'Bloqueado siempre'));
+      const blockedStatus = el('div', 'status', 'Bloqueado siempre');
+      blockedStatus.dataset.cy = 'site-status';
+      item.append(blockedStatus);
     } else {
       const limitSeconds = rule.dailyLimitMinutes * 60;
       const ratio = limitSeconds ? seconds / limitSeconds : 1;
       const reached = ratio >= 1;
 
-      item.append(
-        el('div', 'status', reached
-          ? `Límite alcanzado (${rule.dailyLimitMinutes} min)`
-          : `${usedMin} de ${rule.dailyLimitMinutes} min hoy`)
-      );
+      const status = el('div', 'status', reached
+        ? `Límite alcanzado (${rule.dailyLimitMinutes} min)`
+        : `${usedMin} de ${rule.dailyLimitMinutes} min hoy`);
+      status.dataset.cy = 'site-status';
+      item.append(status);
 
       const bar = el('div', ratio >= 1 ? 'bar full' : ratio >= 0.8 ? 'bar warn' : 'bar');
+      bar.dataset.cy = 'site-bar';
       const fill = el('span');
       fill.style.width = `${Math.min(ratio, 1) * 100}%`;
       bar.append(fill);

@@ -5,7 +5,9 @@
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
-    "dev": "nodemon backend/server.js"
+    "dev": "nodemon backend/server.js",
+    "start:test": "node -r ./scripts/loadTestEnv.js backend/server.js",
+    "db:reset:test": "node scripts/resetTestDb.js"
   },
   "license": "ISC",
   "dependencies": {
@@ -17,6 +19,7 @@
     "mongoose": "^9.13.1"
   },
   "devDependencies": {
+    "cypress": "^16.5.0",
     "nodemon": "^3.1.14"
   }
 }

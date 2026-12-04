@@ -1,0 +1,16 @@
+{
+  "name": "podoro-ui-cypress",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "serve": "http-server ../extension -p 5600 -c-1 --silent",
+    "cy:open": "node scripts/runCypress.js open",
+    "test:smoke": "node scripts/runCypress.js smoke",
+    "test:regression": "node scripts/runCypress.js regression",
+    "test:all": "node scripts/runCypress.js all"
+  },
+  "devDependencies": {
+    "cypress": "^13.17.0",
+    "http-server": "^14.1.1"
+  }
+}

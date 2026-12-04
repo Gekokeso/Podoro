@@ -8,52 +8,52 @@
 </head>
 <body>
   <!-- Vista: acceso -->
-  <section id="auth-view" hidden>
-    <h1 id="auth-title">Inicia sesión</h1>
+  <section id="auth-view" data-cy="auth-view" hidden>
+    <h1 id="auth-title" data-cy="auth-title">Inicia sesión</h1>
     <form id="auth-form" novalidate>
-      <label id="name-field" hidden>Nombre
-        <input id="name" type="text" autocomplete="name">
+      <label id="name-field" data-cy="name-field" hidden>Nombre
+        <input id="name" data-cy="name-input" type="text" autocomplete="name">
       </label>
       <label>Correo
-        <input id="email" type="email" autocomplete="email" required>
+        <input id="email" data-cy="email-input" type="email" autocomplete="email" required>
       </label>
       <label>Contraseña
-        <input id="password" type="password" autocomplete="current-password" required>
+        <input id="password" data-cy="password-input" type="password" autocomplete="current-password" required>
       </label>
-      <button id="auth-submit" type="submit" class="primary">Iniciar sesión</button>
+      <button id="auth-submit" data-cy="auth-submit" type="submit" class="primary">Iniciar sesión</button>
     </form>
-    <p id="auth-message" class="message" role="alert"></p>
-    <button id="auth-toggle" type="button" class="link">¿No tienes cuenta? Crea una</button>
+    <p id="auth-message" data-cy="auth-message" class="message" role="alert"></p>
+    <button id="auth-toggle" data-cy="auth-toggle" type="button" class="link">¿No tienes cuenta? Crea una</button>
   </section>
 
   <!-- Vista: sitios -->
-  <section id="main-view" hidden>
+  <section id="main-view" data-cy="main-view" hidden>
     <header>
       <h1>Mis sitios</h1>
-      <button id="logout" type="button" class="link">Cerrar sesión</button>
+      <button id="logout" data-cy="logout" type="button" class="link">Cerrar sesión</button>
     </header>
 
-    <ul id="site-list" aria-live="polite"></ul>
-    <p id="empty" class="muted" hidden>Aún no limitas ningún sitio. Agrega el primero abajo.</p>
+    <ul id="site-list" data-cy="site-list" aria-live="polite"></ul>
+    <p id="empty" data-cy="empty-state" class="muted" hidden>Aún no limitas ningún sitio. Agrega el primero abajo.</p>
 
     <form id="site-form" novalidate>
       <label>Sitio
-        <input id="domain" type="text" placeholder="youtube.com" required>
+        <input id="domain" data-cy="domain-input" type="text" placeholder="youtube.com" required>
       </label>
       <div class="row">
         <label>Modo
-          <select id="mode">
+          <select id="mode" data-cy="mode-select">
             <option value="limit">Límite diario</option>
             <option value="block">Bloquear siempre</option>
           </select>
         </label>
-        <label id="limit-field">Minutos al día
-          <input id="limit" type="number" min="1" max="1440" value="30">
+        <label id="limit-field" data-cy="limit-field">Minutos al día
+          <input id="limit" data-cy="limit-input" type="number" min="1" max="1440" value="30">
         </label>
       </div>
-      <button type="submit" class="primary">Agregar sitio</button>
+      <button type="submit" class="primary" data-cy="add-site-submit">Agregar sitio</button>
     </form>
-    <p id="main-message" class="message" role="alert"></p>
+    <p id="main-message" data-cy="main-message" class="message" role="alert"></p>
   </section>
 
   <script type="module" src="popup.js"></script>

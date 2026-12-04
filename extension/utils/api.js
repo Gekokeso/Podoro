@@ -1,4 +1,4 @@
-const API = 'http://localhost:5000/api';
+import { API_URL as API } from './config.js';
 
 async function request(path, { method = 'GET', body, auth = true } = {}) {
   const headers = { 'Content-Type': 'application/json' };

@@ -64,3 +64,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--accent); fon
 @media (prefers-reduced-motion: no-preference) {
   .bar > span { transition: width .3s ease; }
 }
+
+/* Sin esto, reglas como `label { display: block }` anulan el atributo hidden y los campos ocultos se ven. */
+[hidden] { display: none !important; }

@@ -1,0 +1,14 @@
+{
+  "name": "podoro-api-newman",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test:smoke": "newman run \"Podoro API.postman_collection.json\" -e \"Podoro.local.postman_environment.json\" --folder \"Smoke\" --reporters cli,htmlextra --reporter-htmlextra-export \"newman-report/smoke-report.html\"",
+    "test:regression": "newman run \"Podoro API.postman_collection.json\" -e \"Podoro.local.postman_environment.json\" --folder \"Regression\" --reporters cli,htmlextra --reporter-htmlextra-export \"newman-report/regression-report.html\"",
+    "test:data": "newman run \"Podoro API.postman_collection.json\" -e \"Podoro.local.postman_environment.json\" --folder \"D - Data\" -d \"data/sites.csv\" --reporters cli,htmlextra --reporter-htmlextra-export \"newman-report/data-report.html\""
+  },
+  "devDependencies": {
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}

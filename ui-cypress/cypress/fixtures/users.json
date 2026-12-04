@@ -1,0 +1,4 @@
+{
+  "newUser": { "name": "Ana Prueba", "email": "ana.prueba@test.com", "password": "secret1" },
+  "wrongPassword": "wrong-pass1"
+}
